@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Uploader - Galeri Natal</title>
+  <style>
+    :root {
+      --bg: #0c0d10;
+      --surface: #15171c;
+      --gold: #d4af37;
+      --gold-soft: rgba(212, 175, 55, 0.3);
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --ok: #22c55e;
+      --err: #ef4444;
+    }
+
+*{box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 20px 14px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 480px;
+      background: var(--surface);
+      border: 1px solid var(--gold-soft);
+      border-radius: 14px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      height: fit-content;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--gold-soft);
+      padding-bottom: 10px;
+    }
+
+    header h1 {
+      font-size: 16px;
+      color: var(--gold);
+    }
+
+    header a {
+      font-size: 12px;
+      color: var(--muted);
+      text-decoration: none;
+    }
+
+    label {
+      display: block;
+      font-size: 12px;
+      color: var(--gold);
+      margin-bottom: 6px;
+    }
+
+    input[type="password"],
+    input[type="text"],
+    select,
+    textarea {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--gold-soft);
+      border-radius: 8px;
+      padding: 10px 12px;
+      color: var(--text);
+      font-size: 14px;
+    }
+
+    textarea { resize: vertical; min-height: 90px; }
+
+    .browse-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      padding: 12px;
+      background: rgba(212, 175, 55, 0.14);
+      border: 1px dashed var(--gold);
+      border-radius: 10px;
+      color: var(--gold);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    input[type="file"] { display: none; }
+
+    .preview-box {
+      width: 100%;
+      max-height: 240px;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid var(--gold-soft);
+      background: #000;
+      display: none;
+      text-align: center;
+    }
+    .preview-box img {
+      max-width: 100%;
+      max-height: 240px;
+      object-fit: contain;
+    }
+
+    .submit-btn {
+      width: 100%;
+      padding: 12px;
+      background: var(--gold);
+      color: #0c0d10;
+      border: none;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .submit-btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .status {
+      font-size: 13px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      display: none;
+    }
+    .status.ok { display: block; background: rgba(34,197,94,0.12); border: 1px solid var(--ok); color: var(--ok); }
+    .status.err { display: block; background: rgba(239,68,68,0.12); border: 1px solid var(--err); color: var(--err); }
+    .info { font-size: 11px; color: var(--muted); margin-top: 4px; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <header>
+      <h1>Upload Foto & Cerita</h1>
+      <a href="index.html">&larr; Lihat Galeri</a>
+    </header>
+
+	<div>
+      <label for="userInput">Username Admin</label>
+      <input type="text" id="userInput" placeholder="Masukkan username" autocomplete="off" />
+    </div>
+
+    <div>
+      <label for="pinInput">PIN Admin</label>
+      <input type="password" id="pinInput" placeholder="Masukkan PIN panitia" />
+    </div>
+
+    <div>
+      <label>Pilih Foto (Galeri HP / Laptop)</label>
+      <label for="fileInput" class="browse-btn">&#128247; Browse Foto</label>
+      <input type="file" id="fileInput" accept="image/*" />
+      <div class="info" id="fileInfo">Format didukung: JPG, PNG, WebP (otomatis dikompres ringan).</div>
+    </div>
+
+    <div class="preview-box" id="previewBox">
+      <img id="previewImg" src="" alt="Preview" />
+    </div>
+
+    <div>
+      <label for="kategoriSelect">Kategori</label>
+      <select id="kategoriSelect">
+        <option value="Persiapan & Rapat">Persiapan &amp; Rapat</option>
+		<option value="Pembagian Amplop">Pembagian Amplop</option>
+        <option value="Dekorasi & Logistik">Dekorasi &amp; Logistik</option>
+        <option value="Gladi Bersih">Gladi Bersih</option>
+        <option value="Hari H Misa Natal">Hari H Misa Natal</option>
+        <option value="Behind the Scenes">Behind the Scenes</option>
+        <option value="Umum">Umum</option>
+      </select>
+    </div>
+
+    <div>
+      <label for="ceritaInput">Cerita di Balik Foto (Opsional)</label>
+      <textarea id="ceritaInput" placeholder="Tulis sedikit cerita seru, tanggal kejadian, atau nama panitia..."></textarea>
+    </div>
+
+    <button class="submit-btn" id="uploadBtn">Unggah ke Galeri</button>
+    <div class="status" id="statusBox"></div>
+  </div>
+
+  <script>
+    const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbyY7NTtMx5UNBQO71GL1vh8pCzAi8uMWBjHB-xlKM2aYf_uVT0j4CoNJdPxbmak6JnQ/exec';
+    const MAX_WIDTH = 1280;
+    const JPEG_QUALITY = 0.8;
+	const userInput = document.getElementById('userInput');
+    const pinInput = document.getElementById('pinInput');
+    const fileInput = document.getElementById('fileInput');
+    const fileInfo = document.getElementById('fileInfo');
+    const previewBox = document.getElementById('previewBox');
+    const previewImg = document.getElementById('previewImg');
+    const kategoriSelect = document.getElementById('kategoriSelect');
+    const ceritaInput = document.getElementById('ceritaInput');
+    const uploadBtn = document.getElementById('uploadBtn');
+    const statusBox = document.getElementById('statusBox');
+
+    let compressedBase64 = '';
+    let selectedFileName = '';
+
+    function showStatus(msg, type) {
+      statusBox.textContent = msg;
+      statusBox.className = 'status ' + type;
+    }
+
+    // Kompres foto langsung di browser agar upload cepat
+    function compressImage(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error('Gagal membaca file.'));
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onerror = () => reject(new Error('File bukan gambar yang valid.'));
+          img.onload = () => {
+            let { width, height } = img;
+            if (width > MAX_WIDTH) {
+              height = Math.round((height * MAX_WIDTH) / width);
+              width = MAX_WIDTH;
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, width, height);
+            const dataUrl = canvas.toDataURL('image/jpeg', JPEG_QUALITY);
+            resolve({ dataUrl, width, height });
+          };
+          img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    fileInput.addEventListener('change', async () => {
+      const file = fileInput.files[0];
+      if (!file) return;
+
+      statusBox.className = 'status';
+      fileInfo.textContent = 'Mengompres foto...';
+      try {
+        const result = await compressImage(file);
+        compressedBase64 = result.dataUrl;
+        selectedFileName = file.name.replace(/\.[^.]+$/, '') + '.jpg';
+        previewImg.src = compressedBase64;
+        previewBox.style.display = 'block';
+        fileInfo.textContent = `Siap diunggah: ${selectedFileName} (${result.width}x${result.height}px)`;
+      } catch (err) {
+        compressedBase64 = '';
+        previewBox.style.display = 'none';
+        fileInfo.textContent = err.message;
+      }
+    });
+
+    uploadBtn.addEventListener('click', async () => {
+      const username = userInput.value.trim(); // <-- ambil username
+      const pin = pinInput.value.trim();
+      if (!username || !pin) return showStatus('Masukkan Username dan PIN Admin terlebih dahulu.', 'err');
+      if (!compressedBase64) return showStatus('Silakan pilih foto lewat tombol Browse.', 'err');
+
+      uploadBtn.disabled = true;
+      uploadBtn.textContent = 'Mengunggah...';
+      showStatus('Sedang mengirim foto ke Google Drive...', 'ok');
+
+      try {
+        const res = await fetch(GAS_API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            username: username, // <-- kirim ke Code.gs
+            pin: pin,
+            fileName: selectedFileName,
+            mimeType: 'image/jpeg',
+            imageBase64: compressedBase64,
+            kategori: kategoriSelect.value,
+            cerita: ceritaInput.value.trim()
+          })
+        });
+
+        const data = await res.json();
+        if (data.status !== 'ok') {
+          throw new Error(data.message || 'Gagal mengunggah.');
+        }
+
+        showStatus('Berhasil! Foto & cerita sudah tampil di galeri publik.', 'ok');
+        fileInput.value = '';
+        compressedBase64 = '';
+        previewBox.style.display = 'none';
+        ceritaInput.value = '';
+        fileInfo.textContent = 'Pilih foto lain untuk diunggah.';
+      } catch (err) {
+        showStatus('Error: ' + err.message, 'err');
+      } finally {
+        uploadBtn.disabled = false;
+        uploadBtn.textContent = 'Unggah ke Galeri';
+      }
+    });
+  </script>
+</body>
+</html>

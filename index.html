@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Galeri & Cerita Kepanitiaan Natal</title>
+  <style>
+    :root {
+      --bg: #0c0d10;
+      --surface: #15171c;
+      --gold: #d4af37;
+      --gold-soft: rgba(212, 175, 55, 0.25);
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Header Minimalis */
+    header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 56px;
+      padding: 0 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: linear-gradient(to bottom, rgba(12,13,16,0.92), rgba(12,13,16,0));
+      z-index: 20;
+    }
+
+    .icon-btn {
+      background: rgba(21, 23, 28, 0.78);
+      border: 1px solid var(--gold-soft);
+      color: var(--gold);
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      font-size: 20px;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      backdrop-filter: blur(6px);
+    }
+
+    .title-wrap {
+      text-align: center;
+      pointer-events: none;
+    }
+
+    .title-wrap h1 {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--gold);
+      letter-spacing: 0.4px;
+    }
+
+    .title-wrap span {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    /* Sidebar Menu Kategori */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.65);
+      z-index: 30;
+      display: none;
+    }
+    .overlay.open { display: block; }
+
+    .drawer {
+      position: fixed;
+      top: 0;
+      left: -270px;
+      width: 260px;
+      height: 100%;
+      background: var(--surface);
+      border-right: 1px solid var(--gold-soft);
+      z-index: 40;
+      padding: 20px 16px;
+      transition: left 0.25s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .drawer.open { left: 0; }
+
+    .drawer-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--gold-soft);
+      padding-bottom: 12px;
+    }
+    .drawer-header h2 {
+      font-size: 15px;
+      color: var(--gold);
+    }
+
+    .cat-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      overflow-y: auto;
+      flex: 1;
+    }
+
+    .cat-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 8px;
+      text-align: left;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .cat-btn.active,
+    .cat-btn:hover {
+      background: rgba(212, 175, 55, 0.14);
+      border-color: var(--gold-soft);
+      color: var(--gold);
+    }
+
+    .drawer-footer {
+      border-top: 1px solid var(--gold-soft);
+      padding-top: 12px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .drawer-footer a {
+      color: var(--gold);
+      text-decoration: none;
+    }
+
+    /* Area Slideshow */
+    main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 58px 10px 76px;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    .slide-card {
+      width: 100%;
+      max-width: 1100px;
+      height: 100%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      position: relative;
+      opacity: 1;
+      transition: opacity 0.45s ease;
+    }
+    .slide-card.fade-out { opacity: 0; }
+
+    .photo-box {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .photo-box img {
+      max-width: 100%;
+      max-height: 100%;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      display: block;
+      border-radius: 12px;
+      border: 1px solid var(--gold-soft);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+      background: #000;
+      cursor: zoom-in;
+    }
+
+    /* Box Story Transparan di Atas Gambar */
+    .story-box {
+      position: absolute;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 28px);
+      max-width: 680px;
+      background: rgba(12, 13, 16, 0.62);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid var(--gold-soft);
+      border-radius: 12px;
+      padding: 10px 14px;
+      text-align: center;
+      max-height: 120px;
+      overflow-y: auto;
+      z-index: 5;
+      pointer-events: auto;
+    }
+    .story-box.hidden { display: none; }
+
+    .story-badge {
+      display: inline-block;
+      font-size: 11px;
+      color: var(--gold);
+      border: 1px solid var(--gold-soft);
+      background: rgba(12, 13, 16, 0.55);
+      padding: 2px 8px;
+      border-radius: 99px;
+      margin-bottom: 5px;
+    }
+
+    .story-text {
+      font-size: 13.5px;
+      line-height: 1.45;
+      color: var(--text);
+      text-shadow: 0 1px 4px rgba(0,0,0,0.85);
+      white-space: pre-wrap;
+    }
+
+    /* Progress Bar & Kontrol Bawah */
+    .controls {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(12, 13, 16, 0.92);
+      border-top: 1px solid var(--gold-soft);
+      padding: 10px 16px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      z-index: 20;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 3px;
+      background: rgba(255,255,255,0.1);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--gold);
+      transition: width linear;
+    }
+
+    .controls-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      max-width: 1100px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .counter {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .ctrl-btn {
+      background: var(--surface);
+      border: 1px solid var(--gold-soft);
+      color: var(--gold);
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .status-msg {
+      color: var(--muted);
+      font-size: 14px;
+      text-align: center;
+    }
+
+    /* === MODE FULLSCREEN === */
+    body.fullscreen-mode header,
+    body.fullscreen-mode .controls {
+      display: none;
+    }
+
+    body.fullscreen-mode main {
+      padding: 0;
+      background: #000;
+    }
+
+    body.fullscreen-mode .slide-card {
+      max-width: 100%;
+      height: 100dvh;
+    }
+
+    body.fullscreen-mode .photo-box img {
+      max-width: 100vw;
+      max-height: 100dvh;
+      border-radius: 0;
+      border: none;
+      box-shadow: none;
+      cursor: default;
+    }
+
+    body.fullscreen-mode .story-box {
+      bottom: 18px;
+    }
+
+    /* Tombol Silang Keluar Fullscreen */
+    .fs-close-btn {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: rgba(12, 13, 16, 0.78);
+      border: 1px solid var(--gold);
+      color: var(--gold);
+      font-size: 22px;
+      display: none;
+      place-items: center;
+      cursor: pointer;
+      z-index: 60;
+      backdrop-filter: blur(6px);
+    }
+
+    body.fullscreen-mode .fs-close-btn {
+      display: grid;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <button class="icon-btn" id="menuBtn" aria-label="Buka Menu Kategori">&#9776;</button>
+    <div class="title-wrap">
+      <h1>Galeri Kepanitiaan Natal</h1>
+      <span id="activeCategoryLabel">Semua Momen</span>
+    </div>
+    <button class="icon-btn" id="playPauseBtn" aria-label="Jeda atau Lanjutkan">&#10074;&#10074;</button>
+  </header>
+
+  <button class="fs-close-btn" id="fsCloseBtn" aria-label="Keluar dari Fullscreen">&#10005;</button>
+
+  <div class="overlay" id="overlay"></div>
+  <aside class="drawer" id="drawer">
+    <div class="drawer-header">
+      <h2>Kategori Foto</h2>
+      <button class="icon-btn" id="closeDrawerBtn" style="width:32px;height:32px;font-size:16px;">&#10005;</button>
+    </div>
+    <div class="cat-list" id="categoryList"></div>
+    <div class="drawer-footer">
+      Panitia Natal &bull; <a href="uploader.html">Mode Admin</a>
+    </div>
+  </aside>
+
+  <main>
+    <div class="status-msg" id="loadingMsg">Memuat galeri foto...</div>
+    <div class="slide-card" id="slideCard" style="display:none;">
+      <div class="photo-box">
+        <img id="slideImage" src="" alt="Dokumentasi Kepanitiaan Natal" referrerpolicy="no-referrer" />
+        <div class="story-box hidden" id="storyBox">
+          <div class="story-badge" id="storyCategory"></div>
+          <p class="story-text" id="storyText"></p>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <div class="controls">
+    <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+    <div class="controls-row">
+      <div class="counter" id="slideCounter">0 / 0</div>
+      <div class="btn-group">
+        <button class="ctrl-btn" id="prevBtn">&#9664; Sebelumnya</button>
+        <button class="ctrl-btn" id="nextBtn">Berikutnya &#9654;</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbyY7NTtMx5UNBQO71GL1vh8pCzAi8uMWBjHB-xlKM2aYf_uVT0j4CoNJdPxbmak6JnQ/exec';
+    const SLIDE_INTERVAL_MS = 7000; // Jeda otomatis 7 detik per foto
+
+    let allItems = [];
+    let currentIndex = 0;
+    let isPlaying = true;
+    let slideTimer = null;
+    let activeCategory = 'Semua';
+
+    const menuBtn = document.getElementById('menuBtn');
+    const closeDrawerBtn = document.getElementById('closeDrawerBtn');
+    const drawer = document.getElementById('drawer');
+    const overlay = document.getElementById('overlay');
+    const categoryList = document.getElementById('categoryList');
+    const activeCategoryLabel = document.getElementById('activeCategoryLabel');
+
+    const loadingMsg = document.getElementById('loadingMsg');
+    const slideCard = document.getElementById('slideCard');
+    const slideImage = document.getElementById('slideImage');
+    const storyBox = document.getElementById('storyBox');
+    const storyCategory = document.getElementById('storyCategory');
+    const storyText = document.getElementById('storyText');
+    const slideCounter = document.getElementById('slideCounter');
+    const progressFill = document.getElementById('progressFill');
+    const playPauseBtn = document.getElementById('playPauseBtn');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const fsCloseBtn = document.getElementById('fsCloseBtn');
+
+    function toggleDrawer(open) {
+      drawer.classList.toggle('open', open);
+      overlay.classList.toggle('open', open);
+    }
+
+    menuBtn.onclick = () => toggleDrawer(true);
+    closeDrawerBtn.onclick = () => toggleDrawer(false);
+    overlay.onclick = () => toggleDrawer(false);
+
+	// Masuk / Keluar Mode Fullscreen (Murni CSS, bebas notifikasi browser)
+    function enterFullscreen() {
+      document.body.classList.add('fullscreen-mode');
+    }
+
+    function exitFullscreen() {
+      document.body.classList.remove('fullscreen-mode');
+    }
+
+    slideImage.onclick = () => {
+      if (!document.body.classList.contains('fullscreen-mode')) {
+        enterFullscreen();
+      }
+    };
+
+    fsCloseBtn.onclick = exitFullscreen;
+
+    // Sinkronisasi jika user keluar fullscreen pakai tombol Esc
+    document.addEventListener('fullscreenchange', () => {
+      if (!document.fullscreenElement) {
+        document.body.classList.remove('fullscreen-mode');
+      }
+    });
+
+    async function loadGallery(kategori = 'Semua') {
+      stopAutoPlay();
+      loadingMsg.style.display = 'block';
+      loadingMsg.textContent = 'Memuat galeri foto...';
+      slideCard.style.display = 'none';
+      activeCategory = kategori;
+      activeCategoryLabel.textContent = kategori === 'Semua' ? 'Semua Momen' : kategori;
+
+      try {
+        const url = kategori === 'Semua'
+          ? GAS_API_URL
+          : `${GAS_API_URL}?kategori=${encodeURIComponent(kategori)}`;
+        const res = await fetch(url);
+        const data = await res.json();
+
+        if (data.status !== 'ok') throw new Error(data.message || 'Gagal memuat data');
+
+        renderCategories(data.categories || []);
+        allItems = data.items || [];
+        currentIndex = 0;
+
+        if (allItems.length === 0) {
+          loadingMsg.textContent = 'Belum ada foto di kategori ini.';
+          slideCounter.textContent = '0 / 0';
+          return;
+        }
+
+        loadingMsg.style.display = 'none';
+        slideCard.style.display = 'flex';
+        showSlide(0);
+        if (isPlaying) startAutoPlay();
+      } catch (err) {
+        loadingMsg.textContent = 'Gagal memuat galeri: ' + err.message;
+      }
+    }
+
+    function renderCategories(cats) {
+      categoryList.innerHTML = '';
+      const allCats = ['Semua', ...cats];
+      allCats.forEach(cat => {
+        const btn = document.createElement('button');
+        btn.className = 'cat-btn' + (cat === activeCategory ? ' active' : '');
+        btn.textContent = cat === 'Semua' ? 'Semua Momen' : cat;
+        btn.onclick = () => {
+          toggleDrawer(false);
+          loadGallery(cat);
+        };
+        categoryList.appendChild(btn);
+      });
+    }
+
+    function showSlide(index) {
+      if (!allItems.length) return;
+      currentIndex = (index + allItems.length) % allItems.length;
+      const item = allItems[currentIndex];
+
+      slideCard.classList.add('fade-out');
+      setTimeout(() => {
+        slideImage.src = item.image_url;
+        slideCounter.textContent = `${currentIndex + 1} / ${allItems.length}`;
+
+        if (item.cerita && item.cerita.trim() !== '') {
+          storyCategory.textContent = item.kategori;
+          storyText.textContent = item.cerita;
+          storyBox.classList.remove('hidden');
+        } else {
+          storyBox.classList.add('hidden');
+        }
+
+        slideCard.classList.remove('fade-out');
+        resetProgressBar();
+      }, 220);
+    }
+
+    function resetProgressBar() {
+      progressFill.style.transition = 'none';
+      progressFill.style.width = '0%';
+      if (!isPlaying || allItems.length <= 1) return;
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          progressFill.style.transition = `width ${SLIDE_INTERVAL_MS}ms linear`;
+          progressFill.style.width = '100%';
+        });
+      });
+    }
+
+    function startAutoPlay() {
+      stopAutoPlay();
+      if (allItems.length <= 1) return;
+      resetProgressBar();
+      slideTimer = setInterval(() => {
+        showSlide(currentIndex + 1);
+      }, SLIDE_INTERVAL_MS);
+    }
+
+    function stopAutoPlay() {
+      if (slideTimer) clearInterval(slideTimer);
+      slideTimer = null;
+      progressFill.style.transition = 'none';
+      progressFill.style.width = '0%';
+    }
+
+    playPauseBtn.onclick = () => {
+      isPlaying = !isPlaying;
+      playPauseBtn.innerHTML = isPlaying ? '&#10074;&#10074;' : '&#9654;';
+      if (isPlaying) startAutoPlay();
+      else stopAutoPlay();
+    };
+
+    prevBtn.onclick = () => {
+      showSlide(currentIndex - 1);
+      if (isPlaying) startAutoPlay();
+    };
+
+    nextBtn.onclick = () => {
+      showSlide(currentIndex + 1);
+      if (isPlaying) startAutoPlay();
+    };
+
+    loadGallery('Semua');
+  </script>
+</body>
+</html>
